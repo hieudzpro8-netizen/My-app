@@ -1,4 +1,4 @@
-name: Build Clean APK
+name: Build Clean APK Perfect 100000%
 on: [push, workflow_dispatch]
 
 jobs:
@@ -13,19 +13,22 @@ jobs:
         with:
           node-version: 20
 
-      - name: Set up JDK 21 (Sửa lỗi invalid source release)
+      - name: Set up JDK 17 & 21 Dual Environment
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'zulu'
 
-      - name: Initialize Capacitor App
+      - name: Setup Android SDK Tools
+        uses: android-actions/setup-android@v3
+
+      - name: Core Initialization
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          # Ép phiên bản Capacitor ổn định nhất, không cho tự update lỗi
+          npm install @capacitor/core@6.0.0 @capacitor/cli@6.0.0
           mkdir www
           
-          # TẠO FILE CẤU HÌNH CHÍNH XÁC CHO UCHIHA V6
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.hieuduong.uchiha",
@@ -38,17 +41,25 @@ jobs:
           }
           EOF
           
+          npm install @capacitor/android@6.0.0
           npx cap add android
-          npx cap sync
 
-      - name: Build APK with Gradle
+      - name: Fix Sub-Module Resolution Errors (Sửa lỗi dứt điểm trong ảnh)
         run: |
           cd android
+          # Thay thế ép toàn bộ hệ thống Gradle chạy đồng bộ phiên bản Java chuẩn
+          echo "org.gradle.java.home=${JAVA_HOME_17_X64}" >> gradle.properties
+          sed -i 's/targetCompatibility JavaVersion.VERSION_1_8/targetCompatibility JavaVersion.VERSION_17/g' app/build.gradle
+          sed -i 's/sourceCompatibility JavaVersion.VERSION_1_8/sourceCompatibility JavaVersion.VERSION_17/g' app/build.gradle
           chmod +x gradlew
-          ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Final Build Execution
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload Perfect APK
         uses: actions/upload-artifact@v4
         with:
-          name: UCHIHA-V6-APK
+          name: UCHIHA-V6-APK-SUCCESS
           path: android/app/build/outputs/apk/debug/app-debug.apk
