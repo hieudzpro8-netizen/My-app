@@ -13,10 +13,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21 (Sửa lỗi invalid source release)
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'zulu'
 
       - name: Initialize Capacitor App
@@ -25,8 +25,8 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           mkdir www
           
-          # TỰ ĐỘNG TẠO FILE CONFIG CHÍNH XÁC THEO THÔNG TIN CỦA BẠN
-          cat <<EOF > capacitor.config.json
+          # TẠO FILE CẤU HÌNH CHÍNH XÁC CHO UCHIHA V6
+          cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.hieuduong.uchiha",
             "appName": "UCHIHA V6",
@@ -44,6 +44,7 @@ jobs:
       - name: Build APK with Gradle
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK Artifact
