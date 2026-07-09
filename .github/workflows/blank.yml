@@ -1,4 +1,4 @@
-name: Ultimate Anti-Crash and Custom Icon Build
+name: Ultimate Absolute Success Build
 on: [push, workflow_dispatch]
 
 jobs:
@@ -22,15 +22,15 @@ jobs:
       - name: Setup Android SDK Tools
         uses: android-actions/setup-android@v3
 
-      - name: Initialize Core System
+      - name: Initialize App System
         run: |
           npm init -y
-          npm install @capacitor/core@6.0.0 @capacitor/cli@6.0.0
+          npm install @capacitor/core@6.1.1 @capacitor/cli@6.1.1
           mkdir -p www
-          # Tạo tệp index trống để đánh lừa bộ khởi tạo Capacitor không bị báo thiếu file
-          echo '<script>window.location.href="https://uchihav6-hieuduonglove.netlify.app/";</script>' > www/index.html
+          # Tạo trang đệm tự động chuyển hướng tốc độ cao để chống văng WebView gốc
+          echo '<!DOCTYPE html><html><head><script>window.location.replace("https://uchihav6-hieuduonglove.netlify.app/");</script></head><body></body></html>' > www/index.html
           
-          # CẤU HÌNH LÕI TĂNG TỐC TOÀN DIỆN CHỐNG VĂNG
+          # CẤU HÌNH LÕI CAPACITOR CHUẨN ĐƯỜNG TRUYỀN MẠNG
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.hieuduong.uchiha",
@@ -40,88 +40,110 @@ jobs:
               "url": "https://uchihav6-hieuduonglove.netlify.app/",
               "cleartext": true,
               "allowNavigation": ["*"]
-            },
-            "android": {
-              "allowMixedContent": true,
-              "backgroundColor": "#000000"
             }
           }
           EOF
           
-          npm install @capacitor/android@6.0.0
+          npm install @capacitor/android@6.1.1
           npx cap add android
 
-      - name: Force Inject Custom App Icon (Ép đè Logo Uchiha V6 bất chấp hệ thống)
+      - name: Force Inject Clean Android Files & Icon
         run: |
-          if [ -f "icon.png" ]; then
-            # Sử dụng công cụ mạnh mẽ sudo apt để resize ảnh trực tiếp trên Ubuntu Linux không sợ lỗi thư viện Node
-            sudo apt-get update && sudo apt-get install -y imagemagick
-            
-            # Khởi tạo toàn bộ các kích thước icon Android tiêu chuẩn
-            BASE_DIR="android/app/src/main/res"
-            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher.png
-            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher.png
-            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher.png
-            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher.png
-            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher.png
-            
-            # Xử lý cả icon dạng tròn (Round Icon) chống lỗi hiển thị trên Android 10+
-            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher_round.png
-            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher_round.png
-            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher_round.png
-            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher_round.png
-            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher_round.png
-            echo "Thay đổi Icon thành công 100%!"
-          else
-            echo "CẢNH BÁO: Không tìm thấy file icon.png ở thư mục gốc! Bạn phải upload ảnh lên trước."
-            exit 1
-          fi
-
-      - name: Deep Android Anti-Crash Patch (Vá lõi Java và Manifest chống văng App)
-        run: |
-          cd android
           # 1. Đồng bộ môi trường Java cho Gradle
+          cd android
           echo "org.gradle.java.home=${JAVA_HOME_17_X64}" >> gradle.properties
           sed -i 's/targetCompatibility JavaVersion.VERSION_1_8/targetCompatibility JavaVersion.VERSION_17/g' app/build.gradle
           sed -i 's/sourceCompatibility JavaVersion.VERSION_1_8/sourceCompatibility JavaVersion.VERSION_17/g' app/build.gradle
-          
-          # 2. Cấp cấu hình mạng CleartextTraffic, tăng tốc phần cứng, cho phép tải các script hỗn hợp bảo mật cao
-          sed -i 's/<application/<application android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:mixedContentMode="0"/g' app/src/main/AndroidManifest.xml
-          
-          # 3. Vá mã nguồn MainActivity.java để ép buộc hệ thống dọn dẹp bộ nhớ đệm WebView, ngăn chặn lỗi crash ngầm khi chuyển hướng URL
-          MAIN_ACTIVITY_PATH="app/src/main/java/com/hieuduong/uchiha/MainActivity.java"
-          cat <<'EOF' > $MAIN_ACTIVITY_PATH
+          cd ..
+
+          # 2. Tạo đè tệp AndroidManifest.xml SẠCH và thông quyền mạng hoàn toàn
+          cat <<'EOF' > android/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:supportsRtl="true"
+                  android:usesCleartextTraffic="true"
+                  android:hardwareAccelerated="true"
+                  android:mixedContentMode="0"
+                  android:theme="@style/AppTheme">
+                  <activity
+                      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:theme="@style/AppTheme.NoActionBarLaunch">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          # 3. Ép cấu hình MainActivity chống sập bộ nhớ WebView
+          cat <<'EOF' > android/app/src/main/java/com/hieuduong/uchiha/MainActivity.java
           package com.hieuduong.uchiha;
           import android.os.Bundle;
           import android.webkit.WebSettings;
+          import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  // Ép cấu hình WebView chạy siêu ổn định bảo mật cao chống văng
                   try {
-                      WebSettings settings = this.getBridge().getWebView().getSettings();
-                      settings.setJavaScriptEnabled(true);
-                      settings.setDomStorageEnabled(true);
-                      settings.setDatabaseEnabled(true);
+                      WebView webView = this.getBridge().getWebView();
+                      if (webView != null) {
+                          WebSettings settings = webView.getSettings();
+                          settings.setJavaScriptEnabled(true);
+                          settings.setDomStorageEnabled(true);
+                          settings.setDatabaseEnabled(true);
+                          settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                      }
                   } catch (Exception e) {
-                      // Bỏ qua lỗi nếu cấu hình WebView chưa sẵn sàng
+                      // Bỏ qua nếu có biệt lệ cấu hình ban đầu
                   }
               }
           }
           EOF
-          chmod +x gradlew
 
-      - name: Sync and Compile Perfect APK
+          # 4. Ghi đè icon bằng công cụ ImageMagick của Linux
+          if [ -f "icon.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            BASE_DIR="android/app/src/main/res"
+            
+            # Thay đổi toàn bộ ic_launcher thường
+            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher.png
+            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher.png
+            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher.png
+            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher.png
+            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher.png
+            
+            # Thay đổi toàn bộ ic_launcher_round (Icon dạng tròn)
+            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher_round.png
+            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher_round.png
+            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher_round.png
+            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher_round.png
+            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher_round.png
+          else
+            echo "Khong co icon.png, dung icon mac dinh"
+          fi
+
+      - name: Build Final Android Package
         run: |
           npx cap sync android
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Export Fixed APK
+      - name: Upload Perfect APK
         uses: actions/upload-artifact@v4
         with:
-          name: UCHIHA-V6-PERFECT-APP
+          name: UCHIHA-V6-FINAL-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
