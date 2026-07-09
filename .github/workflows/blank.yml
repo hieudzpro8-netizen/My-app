@@ -1,4 +1,4 @@
-name: Ultimate Absolute Success Build
+name: Ultimate Absolute Perfect Build
 on: [push, workflow_dispatch]
 
 jobs:
@@ -27,10 +27,10 @@ jobs:
           npm init -y
           npm install @capacitor/core@6.1.1 @capacitor/cli@6.1.1
           mkdir -p www
-          # Tạo trang đệm tự động chuyển hướng tốc độ cao để chống văng WebView gốc
+          # Tạo trang đệm cục bộ tự động chuyển hướng siêu tốc để WebView không bị văng
           echo '<!DOCTYPE html><html><head><script>window.location.replace("https://uchihav6-hieuduonglove.netlify.app/");</script></head><body></body></html>' > www/index.html
           
-          # CẤU HÌNH LÕI CAPACITOR CHUẨN ĐƯỜNG TRUYỀN MẠNG
+          # CẤU HÌNH LÕI CAPACITOR CHỐNG SẬP MẠNG
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.hieuduong.uchiha",
@@ -47,7 +47,7 @@ jobs:
           npm install @capacitor/android@6.1.1
           npx cap add android
 
-      - name: Force Inject Clean Android Files & Icon
+      - name: Force Inject Clean Android Files & Smart Icon Finder
         run: |
           # 1. Đồng bộ môi trường Java cho Gradle
           cd android
@@ -56,15 +56,16 @@ jobs:
           sed -i 's/sourceCompatibility JavaVersion.VERSION_1_8/sourceCompatibility JavaVersion.VERSION_17/g' app/build.gradle
           cd ..
 
-          # 2. Tạo đè tệp AndroidManifest.xml SẠCH và thông quyền mạng hoàn toàn
+          # 2. Tạo đè tệp AndroidManifest.xml THÔNG MẠNG TUYỆT ĐỐI CHỐNG VĂNG APP
           cat <<'EOF' > android/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:allowBackup="true"
                   android:icon="@mipmap/ic_launcher"
-                  android:label="@string/app_name"
+                  android:label="UCHIHA V6"
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:supportsRtl="true"
                   android:usesCleartextTraffic="true"
@@ -85,7 +86,7 @@ jobs:
           </manifest>
           EOF
 
-          # 3. Ép cấu hình MainActivity chống sập bộ nhớ WebView
+          # 3. Ép cấu hình MainActivity tăng tốc phần cứng chống sập bộ nhớ WebView
           cat <<'EOF' > android/app/src/main/java/com/hieuduong/uchiha/MainActivity.java
           package com.hieuduong.uchiha;
           import android.os.Bundle;
@@ -105,34 +106,43 @@ jobs:
                           settings.setDomStorageEnabled(true);
                           settings.setDatabaseEnabled(true);
                           settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                          settings.setMixedContentMode(0);
                       }
                   } catch (Exception e) {
-                      // Bỏ qua nếu có biệt lệ cấu hình ban đầu
+                      // Bỏ qua lỗi khởi tạo
                   }
               }
           }
           EOF
 
-          # 4. Ghi đè icon bằng công cụ ImageMagick của Linux
-          if [ -f "icon.png" ]; then
+          # 4. BỘ DÒ ICON THÔNG MINH - BẤT CHẤP VIẾT HOA/THƯỜNG
+          TARGET_ICON=""
+          if [ -f "icon.png" ]; then TARGET_ICON="icon.png";
+          elif [ -f "Icon.png" ]; then TARGET_ICON="Icon.png";
+          elif [ -f "ICON.PNG" ]; then TARGET_ICON="ICON.PNG";
+          elif [ -f "image.png" ]; then TARGET_ICON="image.png";
+          fi
+
+          if [ ! -z "$TARGET_ICON" ]; then
             sudo apt-get update && sudo apt-get install -y imagemagick
             BASE_DIR="android/app/src/main/res"
             
-            # Thay đổi toàn bộ ic_launcher thường
-            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher.png
-            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher.png
-            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher.png
-            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher.png
-            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher.png
+            # Đè toàn bộ ic_launcher vuông
+            convert "$TARGET_ICON" -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher.png
+            convert "$TARGET_ICON" -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher.png
+            convert "$TARGET_ICON" -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher.png
+            convert "$TARGET_ICON" -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher.png
+            convert "$TARGET_ICON" -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher.png
             
-            # Thay đổi toàn bộ ic_launcher_round (Icon dạng tròn)
-            convert icon.png -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher_round.png
-            convert icon.png -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher_round.png
-            convert icon.png -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher_round.png
-            convert icon.png -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher_round.png
-            convert icon.png -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher_round.png
+            # Đè toàn bộ ic_launcher_round (Tròn)
+            convert "$TARGET_ICON" -resize 48x48 $BASE_DIR/mipmap-mdpi/ic_launcher_round.png
+            convert "$TARGET_ICON" -resize 72x72 $BASE_DIR/mipmap-hdpi/ic_launcher_round.png
+            convert "$TARGET_ICON" -resize 96x96 $BASE_DIR/mipmap-xhdpi/ic_launcher_round.png
+            convert "$TARGET_ICON" -resize 144x144 $BASE_DIR/mipmap-xxhdpi/ic_launcher_round.png
+            convert "$TARGET_ICON" -resize 192x192 $BASE_DIR/mipmap-xxxhdpi/ic_launcher_round.png
+            echo "Da ep đổi icon thanh cong tu file: $TARGET_ICON"
           else
-            echo "Khong co icon.png, dung icon mac dinh"
+            echo "Canh bao: Khong tim thay bat ky file anh nao trong kho!"
           fi
 
       - name: Build Final Android Package
@@ -145,5 +155,5 @@ jobs:
       - name: Upload Perfect APK
         uses: actions/upload-artifact@v4
         with:
-          name: UCHIHA-V6-FINAL-APK
+          name: UCHIHA-V6-FINAL-PERFECT
           path: android/app/build/outputs/apk/debug/app-debug.apk
